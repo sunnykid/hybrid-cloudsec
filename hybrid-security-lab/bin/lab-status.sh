@@ -28,4 +28,6 @@ show "ALB(7·8장)" aws elbv2 describe-load-balancers \
   --query "LoadBalancers[?LoadBalancerName=='${LAB_OWNER}-web-alb' || LoadBalancerName=='${LAB_OWNER}-internal-alb'].LoadBalancerName"
 show "Cognito 사용자 풀(요금 없음)" aws cognito-idp list-user-pools --max-results 60 \
   --query "UserPools[?starts_with(Name,'$P-')].Name"
-echo "※ Bastion EIP는 Bastion 주소 유지를 위해 남긴다(중지된 인스턴스에 붙은 공인 IPv4에도 소액 요금이 붙는다)."
+EIP_LEFT=$(aws ec2 describe-addresses --filters "Name=tag:Name,Values=$P-bastion-eip" --query 'Addresses[].AllocationId' --output text 2>/dev/null || true)
+[ -n "$EIP_LEFT" ] && echo "※ Bastion EIP는 Bastion 주소 유지를 위해 남긴다(중지된 인스턴스에 붙은 공인 IPv4에도 소액 요금이 붙는다)."
+true

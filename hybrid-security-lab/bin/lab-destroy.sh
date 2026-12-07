@@ -88,16 +88,17 @@ if nz "$INST"; then
   # shellcheck disable=SC2086
   aws ec2 wait instance-terminated --instance-ids $INST; log "EC2 종료: $INST"
 fi
-EIP=$(eip_alloc bastion-eip); nz "$EIP" && aws ec2 release-address --allocation-id "$EIP"
+EIP=$(eip_alloc bastion-eip)
+if nz "$EIP"; then aws ec2 release-address --allocation-id "$EIP"; log "Bastion EIP 반환: $EIP"; fi
 QUERY_ITEMS=$(q aws ec2 describe-images --owners self --filters "Name=tag:Name,Values=$P-tool-ami" --query 'Images[].ImageId')
 for img in $QUERY_ITEMS; do
   SNAPS=$(q aws ec2 describe-images --image-ids "$img" --query 'Images[0].BlockDeviceMappings[].Ebs.SnapshotId')
-  aws ec2 deregister-image --image-id "$img"
+  aws ec2 deregister-image --image-id "$img" >/dev/null
   for s in $SNAPS; do aws ec2 delete-snapshot --snapshot-id "$s"; done
-  log "도구 AMI 삭제: $img"
+  log "도구 AMI 삭제: $img (스냅샷: ${SNAPS:-없음})"
 done
 aws ec2 delete-key-pair --key-name "$P-key" >/dev/null 2>&1 || true
-rm -f "$LAB_HOME/$P-key.pem"
+rm -f "$LAB_HOME/$P-key.pem"; log "키 페어와 로컬 키 파일 삭제: $P-key"
 
 # 6) VPC 내부 리소스와 VPC
 for n in "${VPC_NAMES[@]}"; do
@@ -126,7 +127,7 @@ for n in "${VPC_NAMES[@]}"; do
   QUERY_ITEMS=$(q aws ec2 describe-security-groups --filters "Name=vpc-id,Values=$V" \
       --query "SecurityGroups[?GroupName!='default'].GroupId")
   for sg in $QUERY_ITEMS; do
-    aws ec2 delete-security-group --group-id "$sg"
+    aws ec2 delete-security-group --group-id "$sg" >/dev/null
   done
   aws ec2 delete-vpc --vpc-id "$V"; log "VPC 삭제: $P-$n"
 done

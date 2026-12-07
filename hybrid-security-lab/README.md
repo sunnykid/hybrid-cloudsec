@@ -1,6 +1,6 @@
 # 하이브리드 및 경계 보안 통합 — 실습 스크립트
 
-버전 v0.2
+버전 v0.3
 
 「하이브리드 및 경계 보안 통합」 교과목(0~10장)의 실습 환경을 만들고, 시간당 요금이 큰 리소스를 매일 지웠다 되살리는 공통 스크립트다. 사용 방법의 자세한 설명은 교안 0장을 따른다.
 
@@ -62,7 +62,7 @@ for f in ~/labs/hybrid/bin/*.sh; do bash -n "$f" && echo "OK   $(basename "$f")"
 
 ```bash
 # 시작
-aws login --profile lab   필요시 --remote 옵션 사용
+aws login --profile lab
 source ~/labs/hybrid/lab-config.sh
 lab-resume.sh
 source ~/labs/hybrid/lab-config.sh
