@@ -74,7 +74,7 @@ put_query LAB_ATTACH_A_ID tgw_att_id workload-a
 put_query LAB_ATTACH_B_ID tgw_att_id workload-b
 put_query LAB_ATTACH_SHARED_ID tgw_att_id shared
 
-# 3장 이후에서 쓰는 이름(2장 18.1의 대응표)
+# 3장 이후에서 쓰는 이름(2장 17.1의 대응표)
 put LAB_CLOUD_VPC_ID              "${LAB_VPC_A_ID:-}"
 put LAB_WORKLOAD_VPC_ID           "${LAB_VPC_A_ID:-}"
 put LAB_WORKLOAD_ATTACHMENT_ID    "${LAB_ATTACH_A_ID:-}"

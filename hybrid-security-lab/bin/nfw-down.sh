@@ -1,6 +1,6 @@
 #!/bin/bash
 # 경로를 5장 상태로 먼저 되돌린 뒤 Network Firewall을 삭제한다(삭제 대기 약 10분).
-# 규칙 그룹·정책·서브넷·라우팅 테이블·로그 그룹은 남긴다(시간당 요금 없음). 과정 종료 정리는 6장 20절 또는 lab-destroy.sh.
+# 규칙 그룹·정책·서브넷·라우팅 테이블·로그 그룹은 남긴다(시간당 요금 없음). 과정 종료 정리는 6장 19절 또는 lab-destroy.sh.
 source "$(dirname "$0")/lab-common.sh"
 NAME="$P-network-firewall"
 nfw_exists || { log "삭제할 방화벽 없음"; exit 0; }

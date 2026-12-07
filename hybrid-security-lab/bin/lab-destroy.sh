@@ -9,12 +9,12 @@ WAF=$(q aws wafv2 list-web-acls --scope REGIONAL --query "WebACLs[?starts_with(N
 nz "$WAF" && die "WAF Web ACL이 남아 있다. 7장 20절을 먼저 실행한다"
 VA=$(q aws ec2 describe-verified-access-endpoints \
   --query "VerifiedAccessEndpoints[?Status.Code!='deleted' && Tags[?Key=='Name' && starts_with(Value,'$P-')]].VerifiedAccessEndpointId")
-nz "$VA" && die "Verified Access가 남아 있다. 8장 18.2를 먼저 실행한다"
+nz "$VA" && die "Verified Access가 남아 있다. 8장 16.2를 먼저 실행한다"
 COG=$(q aws cognito-idp list-user-pools --max-results 60 --query "UserPools[?starts_with(Name,'$P-')].Name")
-nz "$COG" && die "Cognito 사용자 풀이 남아 있다. 8장 18.2를 먼저 실행한다"
+nz "$COG" && die "Cognito 사용자 풀이 남아 있다. 8장 16.2를 먼저 실행한다"
 ALB=$(q aws elbv2 describe-load-balancers \
   --query "LoadBalancers[?LoadBalancerName=='${LAB_OWNER}-web-alb' || LoadBalancerName=='${LAB_OWNER}-internal-alb'].LoadBalancerName")
-nz "$ALB" && die "ALB($ALB)가 남아 있다. 7장 20.3(web-alb) 또는 8장 18.2(internal-alb)를 먼저 실행한다"
+nz "$ALB" && die "ALB($ALB)가 남아 있다. 7장 20.3(web-alb) 또는 8장 16.2(internal-alb)를 먼저 실행한다"
 TF=$(q aws ec2 describe-vpcs --filters "Name=tag:ManagedBy,Values=Terraform" "Name=tag:Owner,Values=$LAB_OWNER" \
   --query 'Vpcs[].VpcId')
 nz "$TF" && die "Terraform VPC($TF)가 남아 있다. 9·10장의 terraform destroy를 먼저 실행한다"

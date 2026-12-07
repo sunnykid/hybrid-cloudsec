@@ -1,6 +1,6 @@
 #!/bin/bash
 # Resolver 규칙 연결·규칙·엔드포인트를 삭제한다(시간당 요금이 붙는 부분만).
-# 서브넷·보안 그룹·Private Hosted Zone·Query Log는 남긴다. 과정 종료 정리는 3장 19절 또는 lab-destroy.sh.
+# 서브넷·보안 그룹·Private Hosted Zone·Query Log는 남긴다. 과정 종료 정리는 4장 18.4 또는 lab-destroy.sh.
 source "$(dirname "$0")/lab-common.sh"
 RULE=$(q aws route53resolver list-resolver-rules --filters "Name=Name,Values=$P-corp-internal-rule" --query 'ResolverRules[0].Id')
 if nz "$RULE"; then
