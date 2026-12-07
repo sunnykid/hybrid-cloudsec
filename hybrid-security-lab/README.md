@@ -23,7 +23,7 @@ chmod +x bin/*.sh
 `lab-config.sh`를 열어 `LAB_PREFIX`(`<이니셜>-hybrid`)와 `LAB_DOMAIN`(본인 하위 도메인)을 바꾼다. 이 파일은 개인 설정이라 저장소에 올라가지 않는다.
 
 ```bash
-aws login --profile lab
+aws login --profile lab    필요시 --remote 옵션 사용
 source ~/labs/hybrid/lab-config.sh
 for f in ~/labs/hybrid/bin/*.sh; do bash -n "$f" && echo "OK   $(basename "$f")" || echo "FAIL $(basename "$f")"; done
 ```
