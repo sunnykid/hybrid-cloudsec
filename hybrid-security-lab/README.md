@@ -62,7 +62,7 @@ for f in ~/labs/hybrid/bin/*.sh; do bash -n "$f" && echo "OK   $(basename "$f")"
 
 ```bash
 # 시작
-aws login --profile lab
+aws login --profile lab   필요시 --remote 옵션 사용
 source ~/labs/hybrid/lab-config.sh
 lab-resume.sh
 source ~/labs/hybrid/lab-config.sh
