@@ -1,6 +1,6 @@
 # 하이브리드 및 경계 보안 통합 — 실습 스크립트
 
-버전 v0.1
+버전 v0.2
 
 「하이브리드 및 경계 보안 통합」 교과목(0~10장)의 실습 환경을 만들고, 시간당 요금이 큰 리소스를 매일 지웠다 되살리는 공통 스크립트다. 사용 방법의 자세한 설명은 교안 0장을 따른다.
 
@@ -23,7 +23,7 @@ chmod +x bin/*.sh
 `lab-config.sh`를 열어 `LAB_PREFIX`(`<이니셜>-hybrid`)와 `LAB_DOMAIN`(본인 하위 도메인)을 바꾼다. 이 파일은 개인 설정이라 저장소에 올라가지 않는다.
 
 ```bash
-aws login --profile lab    필요시 --remote 옵션 사용
+aws login --profile lab
 source ~/labs/hybrid/lab-config.sh
 for f in ~/labs/hybrid/bin/*.sh; do bash -n "$f" && echo "OK   $(basename "$f")" || echo "FAIL $(basename "$f")"; done
 ```
