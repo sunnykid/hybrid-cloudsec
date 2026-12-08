@@ -1,6 +1,6 @@
 # 하이브리드 및 경계 보안 통합 — 실습 스크립트
 
-버전 v0.4
+버전 v0.5
 
 「하이브리드 및 경계 보안 통합」 교과목(0~10장)의 실습 환경을 만들고, 시간당 요금이 큰 리소스를 매일 지웠다 되살리는 공통 스크립트다. 사용 방법의 자세한 설명은 교안 0장을 따른다.
 
@@ -41,12 +41,15 @@ for f in ~/labs/hybrid/bin/*.sh; do bash -n "$f" && echo "OK   $(basename "$f")"
 
 실습 중 생기는 `lab-config.sh`, `lab-env.sh`, `lab-state`, `ssh_config`, 키 파일, 각 장의 작업 폴더는 `.gitignore`로 제외된다.
 
+- `lab-env.sh`는 `lab_save_env`만 쓴다. 맨 앞 줄이 셸에 남아 있던 옛 리소스 ID를 지운 뒤 저장된 값을 불러오므로, `source ~/labs/hybrid/lab-config.sh` 한 번이면 삭제된 리소스의 ID가 남지 않는다. 설정 변수(`LAB_PREFIX` 등)는 저장하지 않고 `lab-config.sh` 값을 따른다.
+- `ssh_config`는 `lab-base-up.sh`가 만들고, 이후 `lab-env-refresh.sh`(resume·pause·각 up/down 스크립트가 자동 실행)가 Bastion EIP 주소와 다르면 다시 쓴다.
+
 ## 스크립트
 
 | 스크립트 | 역할 | 사용 장 |
 | --- | --- | --- |
 | `lab-base-up.sh` | 기본 환경(VPC 4·서브넷 9·라우팅 테이블 5·IGW·SG 5·키·도구 AMI·EC2 6·Bastion EIP·ssh_config) 생성 | 1장 1회 |
-| `lab-env-refresh.sh` | 이름 태그로 내 리소스 ID를 다시 조회해 `lab-env.sh` 갱신 | 다른 스크립트가 자동 실행, 수시 |
+| `lab-env-refresh.sh` | 이름 태그로 내 리소스 ID를 다시 조회해 `lab-env.sh` 갱신, Bastion 주소가 바뀌었으면 `ssh_config`도 갱신 | 다른 스크립트가 자동 실행, 수시 |
 | `tgw-up.sh base` / `tgw-up.sh egress` | TGW·라우팅 테이블·Attachment·Association·Propagation·Blackhole·VPC 경로 구성. `egress`는 5장 Security Attachment·Core RT·기본 경로와 6장 방화벽 서브넷 표의 반환 경로까지 | 3~6장, 10장 |
 | `tgw-down.sh` | 위 구성 삭제 | 매일 종료 |
 | `resolver-up.sh` / `resolver-down.sh` | Resolver 엔드포인트 2개와 Forward 규칙 생성·삭제 | 3~4장 |
@@ -65,7 +68,7 @@ for f in ~/labs/hybrid/bin/*.sh; do bash -n "$f" && echo "OK   $(basename "$f")"
 aws login --profile lab
 source ~/labs/hybrid/lab-config.sh
 lab-resume.sh
-source ~/labs/hybrid/lab-config.sh
+source ~/labs/hybrid/lab-config.sh   # 새 ID 반영(옛 ID는 자동으로 지워진다)
 
 # 종료
 lab-pause.sh

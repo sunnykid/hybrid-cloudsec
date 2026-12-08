@@ -224,28 +224,7 @@ BASTION_IP=$(aws ec2 describe-addresses --allocation-ids "$EIP" --query 'Address
 
 # 8) SSH 설정 파일
 log "[8/8] ssh_config 작성과 변수 파일 갱신"
-cat > "$LAB_HOME/ssh_config" <<EOF
-Host bastion
-  HostName ${BASTION_IP}
-Host bind
-  HostName 10.10.10.10
-Host erp
-  HostName 10.10.10.20
-Host client-a
-  HostName 10.20.10.10
-Host client-b
-  HostName 10.21.10.10
-Host shared-web
-  HostName 10.30.10.10
-Host bind erp client-a client-b shared-web
-  ProxyJump bastion
-Host *
-  User ubuntu
-  IdentityFile ${KEY_FILE}
-  IdentitiesOnly yes
-  StrictHostKeyChecking accept-new
-  ConnectTimeout 8
-EOF
+write_ssh_config "$BASTION_IP"
 
 "$(dirname "$0")/lab-env-refresh.sh"
 log "기본 환경 준비 완료. Bastion 공인 IP: $BASTION_IP"

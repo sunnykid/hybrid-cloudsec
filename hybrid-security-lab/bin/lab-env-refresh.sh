@@ -2,6 +2,7 @@
 # 이름 태그로 내 리소스 ID를 다시 조회해 lab-env.sh를 새로 쓴다.
 # TGW·NAT·Resolver 엔드포인트를 지웠다 다시 만들면 ID가 바뀌므로 lab-resume.sh가 마지막에 자동으로 실행한다.
 # 기존 lab-env.sh의 다른 변수(WAF·Verified Access·Terraform 등)는 그대로 유지한다.
+# Bastion EIP 주소가 ssh_config와 다르면 ssh_config도 다시 쓴다.
 source "$(dirname "$0")/lab-common.sh"
 # shellcheck source=/dev/null
 [ -f "$LAB_HOME/lab-env.sh" ] && source "$LAB_HOME/lab-env.sh"
@@ -54,6 +55,14 @@ if nz "${LAB_BASTION_EIP_ALLOC_ID:-}"; then
   --allocation-ids "$LAB_BASTION_EIP_ALLOC_ID" --query 'Addresses[0].PublicIp'
 else
   unset LAB_BASTION_PUBLIC_IP
+fi
+# ssh_config의 Bastion 주소를 현재 EIP와 맞춘다(EIP가 바뀌었거나 파일이 옛 내용일 때)
+if nz "${LAB_BASTION_PUBLIC_IP:-}"; then
+  CUR_SSH_IP=$(ssh_config_bastion_ip)
+  if [ "$CUR_SSH_IP" != "$LAB_BASTION_PUBLIC_IP" ]; then
+    write_ssh_config "$LAB_BASTION_PUBLIC_IP"
+    log "ssh_config의 Bastion 주소 갱신: ${CUR_SSH_IP:-없음} → $LAB_BASTION_PUBLIC_IP"
+  fi
 fi
 put LAB_KEY_NAME "$P-key"
 put LAB_SSH_KEY_FILE "$LAB_HOME/$P-key.pem"
@@ -150,4 +159,4 @@ else
 fi
 
 lab_save_env
-log "lab-env.sh 갱신 완료($(wc -l < "$LAB_HOME/lab-env.sh")개 변수). 현재 셸에 반영: source \"\$LAB_HOME/lab-env.sh\""
+log "lab-env.sh 갱신 완료($(grep -c '^declare -x' "$LAB_HOME/lab-env.sh")개 변수). 현재 셸에 반영: source \"\$LAB_HOME/lab-config.sh\""

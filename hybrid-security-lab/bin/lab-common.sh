@@ -38,7 +38,14 @@ sg_id()     { q aws ec2 describe-security-groups --filters "Name=group-name,Valu
 inst_id()   { q aws ec2 describe-instances --filters "Name=tag:Name,Values=$P-$1" \
                 "Name=instance-state-name,Values=pending,running,stopping,stopped" \
                 --query 'Reservations[0].Instances[0].InstanceId'; }
-eip_alloc() { q aws ec2 describe-addresses --filters "Name=tag:Name,Values=$P-$1" --query 'Addresses[0].AllocationId'; }
+# 같은 이름의 EIP가 둘 이상이면 어느 것을 쓸지 모호하므로 멈춘다.
+eip_alloc() {
+  local ids n
+  ids=$(q aws ec2 describe-addresses --filters "Name=tag:Name,Values=$P-$1" --query 'Addresses[].AllocationId') || return
+  n=$(wc -w <<< "$ids")
+  (( n <= 1 )) || die "이름이 $P-$1 인 Elastic IP가 ${n}개다($ids). 인스턴스에 연결되지 않은 것을 반환(release-address)한 뒤 다시 실행한다"
+  printf '%s' "$ids"
+}
 nat_id()    { q aws ec2 describe-nat-gateways --filter "Name=tag:Name,Values=$P-$1" "Name=state,Values=pending,available" \
                 --query 'NatGateways[0].NatGatewayId'; }
 tgw_id()    { q aws ec2 describe-transit-gateways --filters "Name=tag:Name,Values=$P-tgw" \
@@ -113,4 +120,39 @@ set_route() {
 route_target() {
   q aws ec2 describe-route-tables --route-table-ids "$1" \
     --query "RouteTables[0].Routes[?DestinationCidrBlock=='$2'].[TransitGatewayId||NatGatewayId||GatewayId||VpcEndpointId]|[0]"
+}
+
+# write_ssh_config Bastion공인IP : Bastion 경유 SSH 설정 파일을 쓴다(lab-base-up.sh, lab-env-refresh.sh)
+write_ssh_config() {
+  local ip=$1 tmp
+  [[ "$ip" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || die "Bastion 공인 IP가 올바르지 않다: ${ip:-<empty>}"
+  tmp=$(mktemp "$LAB_HOME/.ssh_config.XXXXXX") || die "ssh_config 임시 파일 생성 실패"
+  cat > "$tmp" <<EOF
+Host bastion
+  HostName ${ip}
+Host bind
+  HostName 10.10.10.10
+Host erp
+  HostName 10.10.10.20
+Host client-a
+  HostName 10.20.10.10
+Host client-b
+  HostName 10.21.10.10
+Host shared-web
+  HostName 10.30.10.10
+Host bind erp client-a client-b shared-web
+  ProxyJump bastion
+Host *
+  User ubuntu
+  IdentityFile ${LAB_HOME}/${P}-key.pem
+  IdentitiesOnly yes
+  StrictHostKeyChecking accept-new
+  ConnectTimeout 8
+EOF
+  chmod 600 "$tmp" && mv -f "$tmp" "$LAB_HOME/ssh_config" || { rm -f "$tmp"; die "ssh_config 교체 실패"; }
+}
+# ssh_config_bastion_ip : 현재 ssh_config에 적힌 Bastion 주소(파일이 없으면 빈 값)
+ssh_config_bastion_ip() {
+  [ -f "$LAB_HOME/ssh_config" ] || return 0
+  awk '$1=="Host"{h=$2} h=="bastion" && $1=="HostName"{print $2; exit}' "$LAB_HOME/ssh_config"
 }
