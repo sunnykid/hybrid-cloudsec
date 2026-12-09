@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11장 확장 실습</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; line-height: 1.6; }
+    button { margin: 4px 4px 4px 0; padding: 6px 12px; }
+    pre { background: #f4f4f4; padding: 12px; white-space: pre-wrap; word-break: break-all; }
+    .warn { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>11장 확장 실습 — 토큰으로 API 호출</h1>
+  <p id="status">설정을 불러오는 중...</p>
+
+  <div id="guest">
+    <button id="btn-login">로그인</button>
+  </div>
+
+  <div id="member" hidden>
+    <p>로그인한 사용자: <b id="email"></b></p>
+    <h3>액세스 토큰의 주요 클레임</h3>
+    <pre id="claims"></pre>
+    <button id="btn-show-tokens">토큰 문자열 보기(21절 실습용)</button>
+    <button id="btn-logout">로그아웃</button>
+    <pre id="tokens" hidden></pre>
+  </div>
+
+  <h3>API 호출 (/api/orders)</h3>
+  <button id="btn-api-access">액세스 토큰으로 호출</button>
+  <button id="btn-api-id">ID 토큰으로 호출</button>
+  <button id="btn-api-none">토큰 없이 호출</button>
+  <pre id="result">아직 호출하지 않았다.</pre>
+
+  <p class="warn">실습용 페이지다. 토큰은 메모리에만 보관하므로 새로고침하면 다시 로그인해야 한다.</p>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
