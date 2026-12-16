@@ -9,7 +9,7 @@ export LAB_VPC_CIDR="10.80.0.0/16"        # 다른 실습망과 겹치면 바꾼
 export LAB_SUBNET_CIDR="10.80.0.0/24"
 export LAB_HOME="$HOME/labs/secops"
 export LAB_WORK="$HOME/cloud-secops"      # 장별 작업 디렉터리와 Python 가상환경 위치
-# 계정 공용 리소스(대표 교육생이 만든다. 이름을 바꾸지 않는다)
+# 계정 공용 리소스(강사가 만든다. 이름을 바꾸지 않는다)
 export LAB_SHARED_TRAIL="secops-trail"                 # 2장 공용 Trail
 export LAB_CT_LOG_GROUP="aws-cloudtrail-logs-secops"   # 6장 공용 Trail의 CloudWatch Logs 전달 대상
 

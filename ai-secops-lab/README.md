@@ -1,6 +1,6 @@
 # AI 기반 클라우드 보안 운영 — 실습 스크립트
 
-버전 v0.5
+버전 v0.6
 
 「AI 기반 클라우드 보안 운영」 교과목(0~15장)의 기본 실습 환경을 만들고, 매일 수업 시작·종료와 과정 종료 정리를 돕는 공통 스크립트다. 사용 방법의 자세한 설명은 교안 0장을 따른다.
 
@@ -55,4 +55,4 @@ for f in ~/labs/secops/bin/*.sh; do bash -n "$f" && echo "OK   $(basename "$f")"
 
 ## 공유 리소스
 
-계정에 하나뿐인 서비스(GuardDuty·Security Hub CSPM·Config 기록기·Macie)와 계정 공용 Trail(`secops-trail`)·로그 그룹(`aws-cloudtrail-logs-secops`)은 대표 교육생이 만들고 정리한다. 스크립트는 이것들을 켜거나 끄거나 지우지 않는다.
+계정에 하나뿐인 서비스(GuardDuty·Security Hub CSPM·Config 기록기·Macie)와 계정 공용 Trail(`secops-trail`)·로그 그룹(`aws-cloudtrail-logs-secops`)은 강사가 과정 전에 만들고 과정 종료 후 정리한다. 스크립트는 이것들을 켜거나 끄거나 지우지 않는다.

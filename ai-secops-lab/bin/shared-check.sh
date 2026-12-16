@@ -1,6 +1,6 @@
 #!/bin/bash
 # 계정·리전에 하나뿐인 공유 서비스와 계정 한도를 읽기만 한다(0장 5절). 아무것도 바꾸지 않는다.
-# 대표 교육생이 수업 시작 전에 실행해 활성화가 필요한 항목을 확인하고, 나머지 교육생은 진행 전에 확인한다.
+# 강사가 과정 전에 구성한 공유 서비스가 모두 활성인지 수업 시작 때 확인한다. 미활성·오류가 있으면 강사에게 알린다.
 # 상태는 활성·미활성·일시 중지·조회 권한 없음·조회 오류로 구분한다. 조회 실패를 '미활성'이나 '없음'으로 바꾸지 않는다.
 source "$(dirname "$0")/lab-common.sh"
 line() { printf '%-34s %s\n' "$1" "$2"; }
@@ -18,13 +18,13 @@ call aws guardduty list-detectors --query 'DetectorIds[0]'
 if [ -n "$ERR" ]; then
   line "GuardDuty(3장)" "$ERR"; problem
 elif [ -z "$OUT" ]; then
-  line "GuardDuty(3장)" "미활성 → 대표 교육생이 3장 실습 A로 활성화"
+  line "GuardDuty(3장)" "미활성 → 강사에게 알린다"
 else
   DET=$OUT
   call aws guardduty get-detector --detector-id "$DET" --query Status
   case "${ERR:-$OUT}" in
     ENABLED) line "GuardDuty(3장)" "활성 / $DET" ;;
-    DISABLED) line "GuardDuty(3장)" "일시 중지(DISABLED) / $DET → 대표 교육생이 확인" ;;
+    DISABLED) line "GuardDuty(3장)" "일시 중지(DISABLED) / $DET → 강사에게 알린다" ;;
     *) line "GuardDuty(3장)" "${ERR:-$OUT} / $DET"; problem ;;
   esac
   admin_line aws guardduty get-administrator-account --detector-id "$DET" --query Administrator.AccountId
@@ -38,14 +38,14 @@ if [ -z "$ERR" ]; then
   line "Security Hub CSPM(4장)" "활성 / ${STD}"
   admin_line aws securityhub get-administrator-account --query Administrator.AccountId
 elif [ "$ERR" = "미활성" ]; then
-  line "Security Hub CSPM(4장)" "미활성 → 대표 교육생이 4장 실습 A로 활성화"
+  line "Security Hub CSPM(4장)" "미활성 → 강사에게 알린다"
 else
   line "Security Hub CSPM(4장)" "$ERR"; problem
 fi
 
 call aws configservice describe-configuration-recorder-status --query 'ConfigurationRecordersStatus[].[name,recording]'
 if [ -n "$ERR" ]; then line "Config 기록기(2장)" "$ERR"; problem
-elif [ -z "$OUT" ]; then line "Config 기록기(2장)" "없음 → 대표 교육생이 2장 6절 기준으로 생성"
+elif [ -z "$OUT" ]; then line "Config 기록기(2장)" "없음 → 강사에게 알린다"
 else line "Config 기록기(2장)" "$(tr '\t\n' '  ' <<< "$OUT")"; fi
 
 call aws macie2 get-macie-session --query status
@@ -71,7 +71,7 @@ elif [ -n "$OUT" ]; then
   if [ -n "$ERR" ]; then CWL="$ERR"; elif [ -n "$OUT" ]; then CWL="설정됨"; else CWL="미설정"; fi
   line "공용 Trail $LAB_SHARED_TRAIL" "기록 중: $LOGGING / CloudWatch Logs 전달(6장): $CWL"
 else
-  line "공용 Trail $LAB_SHARED_TRAIL" "없음 → 대표 교육생이 2장 실습 B로 생성"
+  line "공용 Trail $LAB_SHARED_TRAIL" "없음 → 강사에게 알린다"
   if [ "${TRAILS:-0}" -ge 5 ] 2>/dev/null; then log "주의: Trail이 이미 5개라 공용 Trail을 만들 수 없다. 강사에게 알린다"; fi
 fi
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 # 과정 종료 시 실행(12장 10.3). 이 과정에서 만든 내 리소스(이름이 "$LAB_PREFIX-"로 시작하거나 Owner 태그가 본인)를 의존성 순서대로 삭제한다.
 # 공유 서비스(GuardDuty 탐지기·Security Hub·Config 기록기·Macie)와 계정 공용 Trail·로그 그룹은 건드리지 않는다.
-# 대표 교육생이 모든 교육생의 정리가 끝난 뒤 따로 정리한다.
+# 강사가 모든 교육생의 정리가 끝난 뒤 따로 정리한다.
 # 단계마다 따로 실행한다. 한 단계가 실패해도 나머지 단계는 계속하고, 끝에 실패 목록을 출력하며 종료 코드 1로 끝낸다.
 # 실패한 단계는 원인을 해결한 뒤 이 스크립트를 다시 실행하면 남은 리소스만 다시 처리한다.
 source "$(dirname "$0")/lab-common.sh"
@@ -267,4 +267,4 @@ echo "== 남은 본인 태그 리소스(삭제 반영 지연 가능) =="
 run "남은 태그 리소스 조회" aws resourcegroupstaggingapi get-resources --tag-filters Key=Owner,Values="$LAB_OWNER" \
   --query "ResourceTagMappingList[?Tags[?Key=='Name' && starts_with(Value,'$P-')]].ResourceARN" --output text
 finish
-log "정리 완료. 공유 서비스와 공용 Trail은 대표 교육생이 정리한다"
+log "정리 완료. 공유 서비스와 공용 Trail은 강사가 정리한다"
