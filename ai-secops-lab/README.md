@@ -1,6 +1,6 @@
 # AI 기반 클라우드 보안 운영 — 실습 스크립트
 
-버전 v0.7
+버전 v0.8
 
 「AI 기반 클라우드 보안 운영」 교과목(0~15장)의 기본 실습 환경을 만들고, 매일 수업 시작·종료와 과정 종료 정리를 돕는 공통 스크립트다. 사용 방법의 자세한 설명은 교안 0장을 따른다.
 
@@ -17,7 +17,11 @@ chmod 700 ~/labs/hybrid-cloudsec/ai-secops-lab
 cd ~/labs/secops
 cp -n lab-config.example.sh lab-config.sh
 chmod +x bin/*.sh
+python3 -m venv .venv                                  # Python 가상환경도 이 폴더에 둔다(저장소 제외)
+.venv/bin/python -m pip install --upgrade pip "boto3[crt]" jsonschema
 ```
+
+장별 작업 파일(`ch01` 등)도 `~/labs/secops` 안에 만든다. `.gitignore`가 공통 스크립트 외의 파일을 모두 제외하므로 저장소에 올라가지 않는다.
 
 `lab-config.sh`를 열어 `LAB_PREFIX`를 `<이니셜>-secops`로 바꾼다. 이 파일은 개인 설정이라 저장소에 올라가지 않는다.
 
