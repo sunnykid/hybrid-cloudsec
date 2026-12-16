@@ -74,9 +74,6 @@ else
   line "공용 Trail $LAB_SHARED_TRAIL" "없음 → 대표 교육생이 2장 실습 B로 생성"
   if [ "${TRAILS:-0}" -ge 5 ] 2>/dev/null; then log "주의: Trail이 이미 5개라 공용 Trail을 만들 수 없다. 강사에게 알린다"; fi
 fi
-call aws cloudtrail describe-trails --query "trailList[?starts_with(Name,'$P-')].Name"
-if [ -n "$ERR" ]; then line "개인 Trail(이전 판)" "$ERR"; problem
-elif [ -n "$OUT" ]; then line "개인 Trail(이전 판)" "$OUT → 공용 Trail이 있으면 삭제를 검토한다"; fi
 
 echo "== 계정 한도 =="
 call aws service-quotas get-service-quota --service-code ec2 --quota-code L-1216C47A --query Quota.Value

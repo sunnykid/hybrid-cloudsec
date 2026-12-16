@@ -64,7 +64,7 @@ delete_functions() {
   for f in $fns; do aws lambda delete-function --function-name "$f"; log "함수 삭제: $f"; done
 }
 
-# 6) 경보·메트릭 필터·로그 그룹(Lambda·EventBridge·Flow Logs·이전 판 CloudTrail 전달)
+# 6) 경보·메트릭 필터·로그 그룹(Lambda·EventBridge·Flow Logs)
 delete_logs() {
   local alarms mfs m lgs g
   alarms=$(q aws cloudwatch describe-alarms --alarm-name-prefix "$P-" --query 'MetricAlarms[].AlarmName')
@@ -79,7 +79,7 @@ delete_logs() {
   fi
   lgs=$(q aws logs describe-log-groups --query "logGroups[?starts_with(logGroupName,'/aws/lambda/$P-') \
     || starts_with(logGroupName,'/aws/events/$P-') || starts_with(logGroupName,'/aws/vendedlogs/states/$P-') \
-    || starts_with(logGroupName,'$P-') || logGroupName=='aws-cloudtrail-logs-$P'].logGroupName")
+    || starts_with(logGroupName,'$P-')].logGroupName")
   for g in $lgs; do aws logs delete-log-group --log-group-name "$g"; log "로그 그룹 삭제: $g"; done
 }
 
@@ -153,16 +153,14 @@ delete_tables_snapshots() {
   for s in $snaps; do aws ec2 delete-snapshot --snapshot-id "$s"; log "스냅샷 삭제: $s"; done
 }
 
-# 11) Config 규칙, Flow Log, 이전 판의 개인 Trail(공용 Trail은 이름이 접두어로 시작하지 않으므로 대상이 아니다)
+# 11) Config 규칙, Flow Log
 delete_audit() {
-  local crules c fls trails t
+  local crules c fls
   crules=$(q aws configservice describe-config-rules --query "ConfigRules[?starts_with(ConfigRuleName,'$P-')].ConfigRuleName")
   for c in $crules; do aws configservice delete-config-rule --config-rule-name "$c"; log "Config 규칙 삭제: $c"; done
   fls=$(q aws ec2 describe-flow-logs --filter "Name=tag:Owner,Values=$LAB_OWNER" "Name=tag:Name,Values=$P-*" --query 'FlowLogs[].FlowLogId')
   # shellcheck disable=SC2086
   if nz "$fls"; then aws ec2 delete-flow-logs --flow-log-ids $fls >/dev/null; log "Flow Log 삭제: $fls"; fi
-  trails=$(q aws cloudtrail describe-trails --query "trailList[?starts_with(Name,'$P-') && HomeRegion=='$LAB_REGION'].TrailARN")
-  for t in $trails; do aws cloudtrail delete-trail --name "$t"; log "Trail 삭제: ${t##*/}"; done
 }
 
 # 12) IAM 역할·고객 관리형 정책·인스턴스 프로필
@@ -192,21 +190,6 @@ delete_iam() {
   profs=$(q aws iam list-instance-profiles --query "InstanceProfiles[?starts_with(InstanceProfileName,'$P-')].InstanceProfileName")
   for prof in $profs; do aws iam delete-instance-profile --instance-profile-name "$prof"; done
   return "$rc"
-}
-
-# 12-1) 이전 판 10장의 실습 사용자. 교육용 계정은 IAM 사용자 관리가 막혀 있을 수 있다(조회 거부는 실패 목록에 넣지 않는다).
-delete_old_users() {
-  local users u keys_u k
-  if ! users=$(q aws iam list-users --query "Users[?starts_with(UserName,'$P-')].UserName" 2>/dev/null); then
-    warn "IAM 사용자 조회 권한이 없어 건너뛴다(이전 판 실습 사용자가 있다면 강사에게 알린다)"; return 0
-  fi
-  for u in $users; do
-    keys_u=$(q aws iam list-access-keys --user-name "$u" --query 'AccessKeyMetadata[].AccessKeyId' 2>/dev/null) || keys_u=""
-    for k in $keys_u; do
-      aws iam delete-access-key --user-name "$u" --access-key-id "$k" || warn "키 삭제 실패: $u/$k(강사에게 알린다)"
-    done
-    if aws iam delete-user --user-name "$u"; then log "실습 사용자 삭제: $u"; else warn "사용자 삭제 실패: $u(강사에게 알린다)"; fi
-  done
 }
 
 # 13) 테스트 EC2·키 페어
@@ -271,9 +254,8 @@ run "8) WAF IP Set 삭제" delete_ipsets
 run "9) GuardDuty 위협 IP 목록 삭제" delete_threat_lists
 run "9-1) Macie 식별자·작업 정리, KMS 키 삭제 예약" delete_macie_kms
 run "10) DynamoDB 테이블·증거 스냅샷 삭제" delete_tables_snapshots
-run "11) Config 규칙·Flow Log·개인 Trail 삭제" delete_audit
+run "11) Config 규칙·Flow Log 삭제" delete_audit
 run "12) IAM 역할·정책·인스턴스 프로필 삭제" delete_iam
-run "12-1) 이전 판 실습 사용자 정리" delete_old_users
 run "13) 테스트 EC2 종료" delete_instances
 run "14) 학습용 VPC 삭제" delete_network
 run "15) 실습 버킷 삭제" delete_buckets
@@ -285,4 +267,4 @@ echo "== 남은 본인 태그 리소스(삭제 반영 지연 가능) =="
 run "남은 태그 리소스 조회" aws resourcegroupstaggingapi get-resources --tag-filters Key=Owner,Values="$LAB_OWNER" \
   --query "ResourceTagMappingList[?Tags[?Key=='Name' && starts_with(Value,'$P-')]].ResourceARN" --output text
 finish
-log "정리 완료. ~/.aws/config에 이전 판의 response-lab·leaked-lab 프로필이 있으면 직접 지운다. 공유 서비스와 공용 Trail은 대표 교육생이 정리한다"
+log "정리 완료. 공유 서비스와 공용 Trail은 대표 교육생이 정리한다"

@@ -4,7 +4,7 @@ set -euo pipefail
 shopt -s inherit_errexit  # $(함수) 안에서도 -e를 유지한다(Bash 4.4 이상).
 : "${LAB_PREFIX:?먼저 source ~/labs/secops/lab-config.sh 를 실행한다}"
 : "${LAB_OWNER:?}" "${LAB_REGION:?}" "${LAB_PROFILE:?}" "${LAB_HOME:?}"
-# 계정 공용 리소스 이름(이전 판 lab-config.sh에 없으면 기본값을 쓴다)
+# 계정 공용 리소스 이름(lab-config.sh에 없으면 기본값을 쓴다)
 export LAB_SHARED_TRAIL="${LAB_SHARED_TRAIL:-secops-trail}" LAB_CT_LOG_GROUP="${LAB_CT_LOG_GROUP:-aws-cloudtrail-logs-secops}"
 case "$LAB_PREFIX" in
   "$LAB_OWNER"-secops) ;;

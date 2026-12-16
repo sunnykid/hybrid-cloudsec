@@ -51,7 +51,6 @@ show_fn "실행 중 Step Functions" running_executions
 echo "== 과정 종료(lab-destroy.sh)까지 남는 항목 =="
 show "중지된 EC2" aws ec2 describe-instances --filters "Name=tag:Owner,Values=$LAB_OWNER" "Name=tag:Name,Values=$P-*" \
   Name=instance-state-name,Values=stopping,stopped --query 'Reservations[].Instances[].Tags[?Key==`Name`]|[].Value'
-show "개인 Trail(이전 판)" aws cloudtrail describe-trails --query "trailList[?starts_with(Name,'$P-')].Name"
 call aws logs describe-log-groups --log-group-name-prefix "$LAB_CT_LOG_GROUP" --query 'logGroups[0].logGroupName'
 if [ -n "$ERR" ]; then
   row "메트릭 필터(공용 로그 그룹)" "조회 실패($ERR)"; FAILED+=("공용 로그 그룹 조회")
